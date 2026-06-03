@@ -25,7 +25,8 @@ button:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.14)}
 .scene-img{width:100%;height:100%;object-fit:cover;object-position:center;display:block;user-select:none;-webkit-user-select:none;pointer-events:none}
 .layer-object{position:absolute;z-index:5;transform:translate(-50%,-50%);font-size:clamp(1.8rem,4vw,3.4rem);pointer-events:none;filter:drop-shadow(0 4px 3px rgba(0,0,0,.18));transition:opacity .2s ease,transform .2s ease}
 .hotspot{position:absolute;background:rgba(255,255,255,0);box-shadow:none;border-radius:50%;padding:0;z-index:8}.hotspot:active{transform:none;box-shadow:none}
-.search-marker{position:absolute;z-index:7;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:1.2rem;background:rgba(255,255,255,.82);border:3px solid rgba(255,209,102,.96);box-shadow:0 0 14px rgba(255,209,102,.96);pointer-events:none;animation:markerPulse 1.25s infinite ease-in-out}
+.search-marker{position:absolute;z-index:20;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:1.5rem;background:rgba(255,255,255,.86);border:3px solid rgba(255,209,102,.96);box-shadow:0 0 16px rgba(255,209,102,.96);animation:markerPulse 1.25s infinite ease-in-out;cursor:pointer;padding:0;color:var(--navy);touch-action:manipulation}
+.search-marker:active{transform:scale(.95);box-shadow:0 0 10px rgba(255,209,102,.96)}
 @keyframes markerPulse{0%,100%{transform:scale(.95)}50%{transform:scale(1.16)}}
 .coin-pop{position:absolute;left:10px;bottom:10px;z-index:20;width:min(170px,30%);background:rgba(255,255,255,.97);border-radius:16px;padding:7px;box-shadow:0 10px 22px rgba(0,0,0,.22);text-align:center}
 .big-coin{width:86px;height:86px;border-radius:50%;margin:0 auto;background:radial-gradient(circle at 30% 25%,#fff8c8 0,#ffd44f 38%,#e6a800 100%);border:5px solid #d99a00;box-shadow:inset -6px -8px 0 rgba(0,0,0,.08),0 6px 12px rgba(0,0,0,.16);display:grid;place-items:center;color:#6b3e00;font-size:clamp(1.7rem,4vw,2.5rem);font-weight:900;text-transform:uppercase}
@@ -112,7 +113,7 @@ button:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.14)}
 </div>
 
 <script>
-const STORAGE_KEY = "letterTreasureHuntV2";
+const STORAGE_KEY = "letterTreasureHuntV3";
 
 const defaultLevels = [
   { name: "Level 1 — A B C", letters: ["A", "B", "C"] },
@@ -290,13 +291,15 @@ function renderHotspots(){
   currentCoins.forEach((coin,index)=>{
     if(coin.sorted) return;
     const pos=hotspotPositions[index];
-    const marker=document.createElement("div");
-    marker.className="search-marker"; marker.textContent="✨";
-    marker.style.left=`calc(${pos.x+pos.w/2}% - 14px)`; marker.style.top=`calc(${pos.y+pos.h/2}% - 14px)`;
-    container.appendChild(marker);
+
     const btn=document.createElement("button");
-    btn.className="hotspot"; btn.style.left=pos.x+"%"; btn.style.top=pos.y+"%"; btn.style.width=pos.w+"%"; btn.style.height=pos.h+"%";
+    btn.className="search-marker";
+    btn.textContent="✨";
+    btn.style.left=`calc(${pos.x+pos.w/2}% - 21px)`;
+    btn.style.top=`calc(${pos.y+pos.h/2}% - 21px)`;
+    btn.setAttribute("aria-label","Find hidden letter coin");
     btn.onclick=()=>revealCoin(index);
+
     container.appendChild(btn);
   });
 }
@@ -366,7 +369,15 @@ function showSparkle(index){
   scene.appendChild(sparkle); setTimeout(()=>sparkle.remove(),850);
 }
 function readActiveLetter(){if(activeCoin) speakLetterValue(activeCoin.letter);}
-function speakLetterValue(value){speak(speakableLetter(value));}
+function speakLetterValue(value){
+  if(value === "😊"){
+    speak("smiley face");
+    return;
+  }
+
+  const letter = String(value).trim().toLowerCase();
+  speak(letter);
+}
 function speak(text){window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.rate=.75;u.pitch=1;window.speechSynthesis.speak(u);}
 function renderParent(){
   updateCaseControls();
